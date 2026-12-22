@@ -264,6 +264,31 @@ describe("array", () => {
         expect(sortBy([a1, b1, c1], ["name", "age"])).toEqual([b1, a1, c1]); // returns [a, c, b]
     });
 
+    it("sortBy calls the key function once per item", () => {
+        const key = vi.fn((x: number) => x);
+        const input = [3, 1, 2, 5, 4];
+        expect(sortBy(input, key)).toEqual([1, 2, 3, 4, 5]);
+        expect(key).toHaveBeenCalledTimes(5);
+        expect(input).toEqual([3, 1, 2, 5, 4]);
+    });
+
+    it("sortBy puts undefined items last without passing them to the key function", () => {
+        const items = [undefined, { a: 2 }, undefined, { a: 1 }] as { a: number }[];
+        const expected = [{ a: 1 }, { a: 2 }, undefined, undefined];
+        expect(sortBy(items, x => x.a)).toEqual(expected);
+        expect(sortBy([undefined, { a: 1 }] as { a: number }[], x => x.a)).toEqual([
+            { a: 1 },
+            undefined,
+        ]);
+    });
+
+    it("difference and intersection handle mixed values", () => {
+        const array = [1, "1", NaN, null, undefined, { a: 1 }, true, -0];
+        const values = ["1", NaN, undefined, { a: 1 }, 0];
+        expect(difference<unknown>(array, values)).toEqual([1, null, true]);
+        expect(intersection<unknown>(array, values)).toEqual(["1", NaN, undefined, { a: 1 }, -0]);
+    });
+
     it("groupBy", () => {
         const a = { name: "a", age: 10 };
         const b = { name: "a", age: 20 };

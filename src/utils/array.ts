@@ -246,6 +246,15 @@ export function remove<T>(array: T[], itemOrFunction: T | ((item: T) => boolean)
  */
 export const compact = <T>(array: (T | Falsy)[]): T[] => array.filter(isTruthy);
 
+const createValueLookup = <T>(values: T[]) => {
+    let lookup: Set<T> | undefined;
+    return (item: T): boolean => {
+        if (!isPrimitive(item)) return values.some(value => isEqual(item, value));
+        lookup ??= new Set(values);
+        return lookup.has(item);
+    };
+};
+
 /**
  * Return the difference between two arrays. Objects are compared by value, meaning that two objects with the same properties will be considered equal. Can also take a custom comparator function.
  * @param array - The array to compare.
@@ -274,11 +283,9 @@ export const difference = <T>(
     values: T[],
     comparator?: (a: T, b: T) => boolean
 ): T[] => {
-    return array.filter(x => {
-        if (comparator) return !values.some(y => comparator(x, y));
-        if (isPrimitive(x)) return !values.includes(x);
-        return !values.some(y => isEqual(x, y));
-    });
+    if (comparator) return array.filter(x => !values.some(y => comparator(x, y)));
+    const includesValue = createValueLookup(values);
+    return array.filter(x => !includesValue(x));
 };
 
 /**
@@ -308,11 +315,8 @@ export const intersection = <T>(
     values: T[],
     comparator?: (a: T, b: T) => boolean
 ): T[] => {
-    return array.filter(x => {
-        if (comparator) return values.some(y => comparator(x, y));
-        if (isPrimitive(x)) return values.includes(x);
-        return values.some(y => isEqual(x, y));
-    });
+    if (comparator) return array.filter(x => values.some(y => comparator(x, y)));
+    return array.filter(createValueLookup(values));
 };
 
 /**
@@ -374,10 +378,20 @@ export const sortBy = <T, K extends keyof T>(
         return 0;
     };
 
-    let comparator;
     if (typeof key === "function") {
-        comparator = (a: T, b: T) => handle(key(a), key(b));
-    } else if (Array.isArray(key)) {
+        // `sort` never compares undefined items, it puts them last.
+        const items = array.filter(item => item !== undefined);
+        if (items.length < 2) return [...array].sort();
+        const sorted = items
+            .map(item => ({ item, value: key(item) }))
+            .sort((a, b) => handle(a.value, b.value))
+            .map(({ item }) => item);
+        while (sorted.length < array.length) sorted.push(undefined as T);
+        return sorted;
+    }
+
+    let comparator;
+    if (Array.isArray(key)) {
         comparator = (a: T, b: T) => {
             for (let i = 0; i < key.length; i++) {
                 const k = key[i];
