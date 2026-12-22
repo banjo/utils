@@ -3,6 +3,7 @@
  */
 
 import deepmerge from "deepmerge";
+import { isObject } from "./is";
 import { DeepPartial, defaults } from "./object";
 
 type AttemptOptions<F = unknown> = {
@@ -70,7 +71,11 @@ export function attempt<T, F = undefined>(
     fn: (() => T) | (() => Promise<T>),
     options?: AttemptOptions<F>
 ): (T | FallbackType<F>) | Promise<T | FallbackType<F>> {
-    const { fallbackValue, logError, onError, onFinally } = defaults(options, defaultOptions);
+    const { logError, onError, onFinally, ...rest } = { ...defaultOptions, ...options };
+    // `defaults` deep clones, which only matters for an object as fallback.
+    const fallbackValue = isObject(rest.fallbackValue)
+        ? defaults(options, defaultOptions).fallbackValue
+        : rest.fallbackValue;
 
     let resultOrValue: T | Promise<T>;
     try {
