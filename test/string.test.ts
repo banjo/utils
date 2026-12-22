@@ -6,6 +6,7 @@ import {
     slugify,
     truncate,
     unescapeHtml,
+    wildcardMatch,
 } from "../src/utils/string";
 import { ensurePrefix, ensureSuffix, randomString, template } from "./../src/utils/string";
 
@@ -141,5 +142,12 @@ describe("string", () => {
         expect(truncate("hello world", 10)).toBe("hello worl...");
         expect(truncate("hello world", 5)).toBe("hello...");
         expect(truncate("hello world", 5, "!!")).toBe("hello!!");
+    });
+
+    it("wildcardMatch", () => {
+        expect(wildcardMatch("src/index.ts", "src/*.ts")).toBe(true);
+        expect(wildcardMatch("src/index.js", "src/*.ts")).toBe(false);
+        expect(wildcardMatch("src/index.js", "src/*.js")).toBe(true);
+        expect(wildcardMatch("src/index.ts", "src/*.ts")).toBe(true);
     });
 });
