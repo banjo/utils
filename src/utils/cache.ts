@@ -45,7 +45,7 @@ type SingleOptions = {
 };
 
 const defaultOptions = {
-    ttl: toMilliseconds({ minutes: 5 }) as number | false,
+    ttl: /* @__PURE__ */ toMilliseconds({ minutes: 5 }) as number | false,
     persistent: false,
     key: "banjo-cache",
     cleanInterval: false as number | false,

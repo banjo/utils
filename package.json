@@ -2,6 +2,7 @@
     "name": "@banjoanton/utils",
     "author": "Anton Ödman <anton.odman@gmail.com>",
     "type": "module",
+    "sideEffects": false,
     "version": "1.1.15",
     "description": "All kinds of dev utils",
     "homepage": "https://github.com/banjo/utils#readme",

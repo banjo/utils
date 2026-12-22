@@ -143,7 +143,7 @@ export const escapeHtml = (str: string): string => {
     });
 };
 
-const htmlUnescapes: Record<string, string> = flip(htmlEscapes);
+const htmlUnescapes: Record<string, string> = /* @__PURE__ */ flip(htmlEscapes);
 
 /**
  * Unescape HTML special characters. Opposite of escapeHtml.
