@@ -4,7 +4,6 @@
 
 import { toMilliseconds } from "./date";
 import { isBrowser, isDefined, isNumber } from "./is";
-import { defaults } from "./object";
 
 type Options = {
     /**
@@ -130,7 +129,7 @@ export const createCache = <T>(options: Options = defaultOptions) => {
         key,
         persistent: globalPersist,
         cleanInterval,
-    } = defaults(options, defaultOptions);
+    } = { ...defaultOptions, ...options };
     const cache = initMap<T>(key, globalPersist);
 
     const doPersist = (persist = globalPersist) => {

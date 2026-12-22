@@ -1,6 +1,6 @@
 import currentWeekNumber from "current-week-number";
 import { range, sortBy } from "./array";
-import { defaults } from "./object";
+import { isDefined, isNumber } from "./is";
 
 /**
  * Utility functions for date and time.
@@ -14,6 +14,28 @@ type MonthOptions = {
 const defaultMonthOptions: MonthOptions = {
     format: "long",
     locales: "en-US",
+};
+
+// One shared formatter, since `toLocaleString` with options creates a new one on every call.
+const createDateFormatter = (locales?: string, options?: Intl.DateTimeFormatOptions) => {
+    if (!isDefined(options)) return (date: Date) => date.toLocaleString(locales);
+    const formatter = new Intl.DateTimeFormat(locales, options);
+    return (date: Date) => formatter.format(date);
+};
+
+const findDate = (dates: Date[], order: "asc" | "desc"): Date => {
+    let result = dates[0];
+    let resultTime = result?.getTime();
+    for (let i = 0; i < dates.length; i++) {
+        const time = dates[i]?.getTime();
+        // Missing and invalid dates have no defined order, so leave those to the sort.
+        if (!isNumber(time)) return sortBy(dates, date => date.getTime(), order)[0];
+        if (order === "asc" ? time < resultTime : time > resultTime) {
+            result = dates[i];
+            resultTime = time;
+        }
+    }
+    return result;
 };
 
 /**
@@ -30,10 +52,14 @@ const defaultMonthOptions: MonthOptions = {
  * getCalendarMonths({ locales: 'sv-SE' }); // returns ['januari', 'februari', ...]
  */
 export const getCalendarMonths = (options?: MonthOptions): string[] => {
-    const { locales, format } = defaults(options, defaultMonthOptions);
+    const { locales, format } = { ...defaultMonthOptions, ...options };
+    const formatDate = createDateFormatter(
+        locales,
+        isDefined(format) ? { month: format } : undefined
+    );
     return range(12).map(i => {
         const date = new Date(0, i);
-        return date.toLocaleString(locales, { month: format });
+        return formatDate(date);
     });
 };
 
@@ -64,11 +90,15 @@ const defaultDayOptions: DayOptions = {
  * getCalendarDays({ locales: 'sv-SE', startOnMonday: false }); // returns ['söndag', 'måndag', ...]
  */
 export const getCalendarDays = (options?: DayOptions): string[] => {
-    const { locales, format, startOnMonday } = defaults(options, defaultDayOptions);
+    const { locales, format, startOnMonday } = { ...defaultDayOptions, ...options };
+    const formatDate = createDateFormatter(
+        locales,
+        isDefined(format) ? { weekday: format } : undefined
+    );
 
     return range(7).map(i => {
         const date = new Date(0, 0, startOnMonday ? i + 1 : i);
-        return date.toLocaleString(locales, { weekday: format });
+        return formatDate(date);
     });
 };
 
@@ -105,7 +135,7 @@ export const toMilliseconds = (props: TimeProps) => {
         throw new Error("You must pass an object with a time definition.");
     }
 
-    const { seconds, minutes, hours, days, milliseconds } = defaults(props, defaultProps);
+    const { seconds, minutes, hours, days, milliseconds } = { ...defaultProps, ...props };
 
     return (
         milliseconds +
@@ -177,8 +207,7 @@ export const toDays = (props: TimeProps) => toHours(props) / 24;
  * earliest([earlyDate, lateDate]); // returns earlyDate
  */
 export const earliest = (dates: Date[]) => {
-    const sortedDates = sortBy(dates, v => v.getTime());
-    return sortedDates[0];
+    return findDate(dates, "asc");
 };
 
 /**
@@ -194,8 +223,7 @@ export const earliest = (dates: Date[]) => {
  * latest([earlyDate, lateDate]); // returns lateDate
  */
 export const latest = (dates: Date[]) => {
-    const sortedDates = sortBy(dates, v => v.getTime(), "desc");
-    return sortedDates[0];
+    return findDate(dates, "desc");
 };
 
 /**
