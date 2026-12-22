@@ -43,6 +43,9 @@ export const randomString = (length = 16, dictionary = randomDictionary) => {
     return id;
 };
 
+// Compiling the pattern is the slow part, and it is usually reused for many strings in a row.
+let lastWildcard: { pattern: string; isMatch: (str: string) => boolean } | undefined;
+
 /**
  * Check if a string matches a wildcard pattern. Uses the "wildcard-match" library.
  * @param str - The string to check.
@@ -54,8 +57,10 @@ export const randomString = (length = 16, dictionary = randomDictionary) => {
  * wildcardMatch('/foo/bar', '/foo/bar/*'); // returns false
  */
 export const wildcardMatch = (str: string, pattern: string): boolean => {
-    const isMatch = wcmatch(pattern);
-    return isMatch(str);
+    if (pattern !== lastWildcard?.pattern) {
+        lastWildcard = { pattern, isMatch: wcmatch(pattern) };
+    }
+    return lastWildcard.isMatch(str);
 };
 
 /**
