@@ -1,8 +1,8 @@
-import { hash } from "./crypto";
+import { objectHash } from "ohash";
 import { isDefined, isUndefined } from "./is";
 
 /**
- * A set that can store objects. It uses a hash function to determine if an object is already in the set.
+ * A set that can store objects. It uses a stable serialization of the value to determine if an object is already in the set.
  * @example
  * const set = new ObjectSet([{ a: 1 }, { a: 2 }]);
  * set.add({ a: 3 });
@@ -16,7 +16,7 @@ export class ObjectSet<T> {
     protected hashIndexMap: { [key: string]: number } = {};
 
     private _add = (item: T): void => {
-        const key = hash(item);
+        const key = objectHash(item);
 
         if (isUndefined(this.hashIndexMap[key])) {
             this.data.push(item);
@@ -35,7 +35,7 @@ export class ObjectSet<T> {
     }
 
     public has(item: T): boolean {
-        const key = hash(item);
+        const key = objectHash(item);
         return isDefined(this.hashIndexMap[key]);
     }
 
@@ -45,7 +45,7 @@ export class ObjectSet<T> {
     }
 
     public remove(item: T): void {
-        const key = hash(item);
+        const key = objectHash(item);
         const index = this.hashIndexMap[key];
 
         if (isUndefined(index)) return;
@@ -54,7 +54,7 @@ export class ObjectSet<T> {
         delete this.hashIndexMap[key];
 
         for (let i = index; i < this.data.length; i++) {
-            this.hashIndexMap[hash(this.data[i])] = i;
+            this.hashIndexMap[objectHash(this.data[i])] = i;
         }
     }
 
