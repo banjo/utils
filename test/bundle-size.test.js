@@ -40,6 +40,7 @@ const bundlers = [
 const cases = [
     { imports: ["capitalize"], maxBytes: 150 },
     { imports: ["shuffle", "capitalize", "isEmpty", "range"], maxBytes: 1000 },
+    { imports: ["toMilliseconds"], maxBytes: 500 },
     { imports: ["uniq"], maxBytes: 6000 },
 ];
 
