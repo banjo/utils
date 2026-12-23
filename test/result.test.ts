@@ -231,7 +231,18 @@ describe("Result", () => {
 
         it("should throw an error for an Err variant", () => {
             const errResult = Result.err("failure");
-            expect(() => errResult.unwrap()).toThrow("Attempted to unwrap an Err: failure");
+            expect(() => errResult.unwrap()).toThrow(new Error("failure"));
+        });
+
+        it("should throw the original error for an Err variant with an Error", () => {
+            const error = new TypeError("failure");
+            let thrown: unknown;
+            try {
+                Result.err(error).unwrap();
+            } catch (e) {
+                thrown = e;
+            }
+            expect(thrown).toBe(error);
         });
     });
 

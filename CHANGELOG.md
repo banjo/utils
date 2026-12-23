@@ -1,5 +1,11 @@
 # @banjoanton/utils
 
+## 1.1.16
+
+### Patch Changes
+
+- `unwrap` on an `Err` throws the original error
+
 ## 1.1.15
 
 ### Patch Changes

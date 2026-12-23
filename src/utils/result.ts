@@ -340,7 +340,9 @@ export class Err<E> implements GenericMethods<never, E> {
         return handlers.Err(this.error);
     }
     unwrap(): never {
-        throw new Error(`Attempted to unwrap an Err: ${this.error}`);
+        throw this.error instanceof Error
+            ? this.error
+            : new Error(String(this.error));
     }
     unwrapOr<U>(defaultValue: U): U {
         return defaultValue;
