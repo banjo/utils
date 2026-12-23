@@ -1,5 +1,13 @@
 # @banjoanton/utils
 
+## 1.1.17
+
+### Patch Changes
+
+- f833e10: Smaller web bundles: unused code and dependencies are now tree-shaken, and `uniq`, `ObjectSet`, `merge`, `clone`, `defaults` and `attempt` no longer pull in `ohash` or `deepmerge`
+
+    Faster `difference`, `intersection`, `sortBy` with a key function, `earliest`, `latest`, `toMilliseconds`, `getCalendarMonths`, `getCalendarDays`, `wildcardMatch`, `attempt` and `createCache`
+
 ## 1.1.16
 
 ### Patch Changes
