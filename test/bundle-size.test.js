@@ -41,7 +41,8 @@ const cases = [
     { imports: ["capitalize"], maxBytes: 150 },
     { imports: ["shuffle", "capitalize", "isEmpty", "range"], maxBytes: 1000 },
     { imports: ["toMilliseconds"], maxBytes: 500 },
-    { imports: ["uniq"], maxBytes: 6000 },
+    { imports: ["uniq"], maxBytes: 2700 },
+    { imports: ["merge", "clone", "defaults"], maxBytes: 1000 },
 ];
 
 describe("bundle size", () => {
