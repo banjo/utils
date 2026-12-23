@@ -1,4 +1,4 @@
-import { objectHash } from "ohash";
+import { serialize } from "../internal/serialize";
 import { isDefined, isUndefined } from "./is";
 
 /**
@@ -16,7 +16,7 @@ export class ObjectSet<T> {
     protected hashIndexMap: { [key: string]: number } = {};
 
     private _add = (item: T): void => {
-        const key = objectHash(item);
+        const key = serialize(item);
 
         if (isUndefined(this.hashIndexMap[key])) {
             this.data.push(item);
@@ -35,7 +35,7 @@ export class ObjectSet<T> {
     }
 
     public has(item: T): boolean {
-        const key = objectHash(item);
+        const key = serialize(item);
         return isDefined(this.hashIndexMap[key]);
     }
 
@@ -45,7 +45,7 @@ export class ObjectSet<T> {
     }
 
     public remove(item: T): void {
-        const key = objectHash(item);
+        const key = serialize(item);
         const index = this.hashIndexMap[key];
 
         if (isUndefined(index)) return;
@@ -54,7 +54,7 @@ export class ObjectSet<T> {
         delete this.hashIndexMap[key];
 
         for (let i = index; i < this.data.length; i++) {
-            this.hashIndexMap[objectHash(this.data[i])] = i;
+            this.hashIndexMap[serialize(this.data[i])] = i;
         }
     }
 
