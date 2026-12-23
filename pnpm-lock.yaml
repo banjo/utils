@@ -11,9 +11,6 @@ importers:
       current-week-number:
         specifier: ^1.0.7
         version: 1.0.7
-      deepmerge:
-        specifier: ^4.3.1
-        version: 4.3.1
       dot-prop:
         specifier: ^7.2.0
         version: 7.2.0
@@ -75,6 +72,9 @@ importers:
       bumpp:
         specifier: ^8.2.1
         version: 8.2.1
+      deepmerge:
+        specifier: ^4.3.1
+        version: 4.3.1
       doctrine:
         specifier: ^3.0.0
         version: 3.0.0

@@ -2,7 +2,7 @@
  * Simple utility function for tests
  */
 
-import deepmerge from "deepmerge";
+import { deepMerge } from "../internal/deep-merge";
 import { isObject } from "./is";
 import { DeepPartial, defaults } from "./object";
 
@@ -148,7 +148,6 @@ export function to<T>(fn: () => T | Promise<T>): Out<T> | Promise<Out<T>> {
     }
 }
 
-const overwriteMerge = (destinationArray: unknown[], sourceArray: unknown[]) => sourceArray;
 /**
  * Create a new create mock function to update the base mock with the partial mock. Will overwrite arrays instead of merging them.
  * @param baseMock - base object to use
@@ -165,5 +164,5 @@ const overwriteMerge = (destinationArray: unknown[], sourceArray: unknown[]) => 
 export const createMockCreator =
     <T extends object>(baseMock: T) =>
     (partialMock: DeepPartial<T> = {}): T => {
-        return deepmerge(baseMock, partialMock as any, { arrayMerge: overwriteMerge }) as T;
+        return deepMerge(baseMock, partialMock);
     };
