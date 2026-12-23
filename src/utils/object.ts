@@ -1,10 +1,10 @@
-import deepMerge from "deepmerge";
 import {
     deleteProperty as dp,
     getProperty as gp,
     hasProperty as hp,
     setProperty as sp,
 } from "dot-prop";
+import { deepMerge } from "../internal/deep-merge";
 import { Maybe } from "./types";
 
 /**
@@ -125,8 +125,6 @@ export type DeepPartial<T> = {
     [P in keyof T]?: T[P] extends object ? DeepPartial<T[P]> : T[P];
 };
 
-const _overwriteMerge = (destinationArray: unknown[], sourceArray: unknown[]) => sourceArray;
-
 /**
  * Deeply merges two or more objects. The last object in the arguments list overwrites previous values. No mutation. Arrays are overwritten. Uses the `deepmerge` library.
  * @param target - object to merge into
@@ -150,7 +148,10 @@ export const merge = <T extends object = object, S extends object = DeepPartial<
     target: T | S,
     ...sources: Array<S>
 ): T & S => {
-    return deepMerge.all([target, ...sources], { arrayMerge: _overwriteMerge }) as T & S;
+    return [target, ...sources].reduce<any>(
+        (merged, source) => deepMerge(merged, source),
+        {}
+    ) as T & S;
 };
 
 /**
