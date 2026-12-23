@@ -126,7 +126,7 @@ export type DeepPartial<T> = {
 };
 
 /**
- * Deeply merges two or more objects. The last object in the arguments list overwrites previous values. No mutation. Arrays are overwritten. Uses the `deepmerge` library.
+ * Deeply merges two or more objects. The last object in the arguments list overwrites previous values. No mutation. Arrays are overwritten.
  * @param target - object to merge into
  * @param sources - objects to merge from
  * @returns A new merged object.
